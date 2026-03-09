@@ -27,12 +27,12 @@ export class OnboardingService {
     private readonly logger: LoggerService,
   ) {}
 
-  async register(dto: RegisterDto): Promise<AuthResponse> {
+  async register(dto: RegisterDto, lang?: string): Promise<AuthResponse> {
     const existingUser = await this.userModel.findOne({
       where: { email: dto.email },
     });
     if (existingUser) {
-      throw new BadRequestException(this.i18n.t('user_already_exists'));
+      throw new BadRequestException(this.i18n.t('user_already_exists', lang));
     }
 
     const hashedPassword = await bcrypt.hash(dto.password, 10);
@@ -51,18 +51,18 @@ export class OnboardingService {
     await this.mailService.sendVerificationEmail(dto.email, verifyToken);
 
     this.logger.log(`User registered: ${dto.email}`);
-    return { message: this.i18n.t('register_success') };
+    return { message: this.i18n.t('register_success', lang) };
   }
 
-  async login(dto: LoginDto): Promise<AuthResponse> {
+  async login(dto: LoginDto, lang?: string): Promise<AuthResponse> {
     const user = await this.userModel.findOne({ where: { email: dto.email } });
     if (!user) {
-      throw new UnauthorizedException(this.i18n.t('invalid_credentials'));
+      throw new UnauthorizedException(this.i18n.t('invalid_credentials', lang));
     }
 
     const isPasswordValid = await bcrypt.compare(dto.password, user.password);
     if (!isPasswordValid) {
-      throw new UnauthorizedException(this.i18n.t('invalid_credentials'));
+      throw new UnauthorizedException(this.i18n.t('invalid_credentials', lang));
     }
 
     const payload: JwtPayload = {
@@ -74,7 +74,7 @@ export class OnboardingService {
 
     this.logger.log(`User logged in: ${dto.email}`);
     return {
-      message: this.i18n.t('login_success'),
+      message: this.i18n.t('login_success', lang),
       accessToken,
       user: {
         id: user.id,
@@ -86,10 +86,10 @@ export class OnboardingService {
     };
   }
 
-  async forgotPassword(dto: ForgotPasswordDto): Promise<AuthResponse> {
+  async forgotPassword(dto: ForgotPasswordDto, lang?: string): Promise<AuthResponse> {
     const user = await this.userModel.findOne({ where: { email: dto.email } });
     if (!user) {
-      throw new NotFoundException(this.i18n.t('user_not_found'));
+      throw new NotFoundException(this.i18n.t('user_not_found', lang));
     }
 
     const resetToken = crypto.randomBytes(32).toString('hex');
@@ -97,30 +97,30 @@ export class OnboardingService {
     await this.mailService.sendPasswordResetEmail(dto.email, resetToken);
 
     this.logger.log(`Password reset requested for: ${dto.email}`);
-    return { message: this.i18n.t('password_reset_sent') };
+    return { message: this.i18n.t('password_reset_sent', lang) };
   }
 
-  async resetPassword(dto: ResetPasswordDto): Promise<AuthResponse> {
+  async resetPassword(dto: ResetPasswordDto, lang?: string): Promise<AuthResponse> {
     const user = await this.userModel.findOne({
       where: { resetToken: dto.token },
     });
     if (!user) {
-      throw new BadRequestException(this.i18n.t('token_invalid'));
+      throw new BadRequestException(this.i18n.t('token_invalid', lang));
     }
 
     const hashedPassword = await bcrypt.hash(dto.password, 10);
     await user.update({ password: hashedPassword, resetToken: null });
 
     this.logger.log(`Password reset for user: ${user.email}`);
-    return { message: this.i18n.t('password_reset_success') };
+    return { message: this.i18n.t('password_reset_success', lang) };
   }
 
-  async verifyToken(token: string): Promise<AuthResponse> {
+  async verifyToken(token: string, lang?: string): Promise<AuthResponse> {
     const user = await this.userModel.findOne({
       where: { verifyToken: token },
     });
     if (!user) {
-      throw new BadRequestException(this.i18n.t('token_invalid'));
+      throw new BadRequestException(this.i18n.t('token_invalid', lang));
     }
 
     await user.update({
@@ -129,13 +129,13 @@ export class OnboardingService {
     });
 
     this.logger.log(`Email verified for user: ${user.email}`);
-    return { message: this.i18n.t('email_verified') };
+    return { message: this.i18n.t('email_verified', lang) };
   }
 
-  async updateProfile(userId: number, dto: UpdateProfileDto): Promise<AuthResponse> {
+  async updateProfile(userId: number, dto: UpdateProfileDto, lang?: string): Promise<AuthResponse> {
     const user = await this.userModel.findByPk(userId);
     if (!user) {
-      throw new NotFoundException(this.i18n.t('user_not_found'));
+      throw new NotFoundException(this.i18n.t('user_not_found', lang));
     }
 
     if (dto.firstname !== undefined || dto.lastname !== undefined) {
@@ -153,16 +153,16 @@ export class OnboardingService {
     }
 
     this.logger.log(`Profile updated for user ID: ${userId}`);
-    return { message: this.i18n.t('profile_updated') };
+    return { message: this.i18n.t('profile_updated', lang) };
   }
 
-  async logout(userId: number): Promise<AuthResponse> {
+  async logout(userId: number, lang?: string): Promise<AuthResponse> {
     const user = await this.userModel.findByPk(userId);
     if (user) {
       await user.update({ rememberToken: null });
     }
     this.logger.log(`User logged out: ID ${userId}`);
-    return { message: this.i18n.t('logout_success') };
+    return { message: this.i18n.t('logout_success', lang) };
   }
 }
 

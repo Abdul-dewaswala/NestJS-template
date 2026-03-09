@@ -1,0 +1,18 @@
+{
+  "welcome": "Bienvenue dans l'application",
+  "register_success": "Utilisateur enregistré avec succès",
+  "login_success": "Connexion réussie",
+  "logout_success": "Déconnexion réussie",
+  "invalid_credentials": "Email ou mot de passe invalide",
+  "user_not_found": "Utilisateur non trouvé",
+  "user_already_exists": "Un utilisateur avec cet email existe déjà",
+  "password_reset_sent": "Email de réinitialisation du mot de passe envoyé",
+  "password_reset_success": "Mot de passe réinitialisé avec succès",
+  "token_valid": "Le jeton est valide",
+  "token_invalid": "Jeton invalide ou expiré",
+  "profile_updated": "Profil mis à jour avec succès",
+  "email_verified": "Email vérifié avec succès",
+  "validation_error": "Erreur de validation",
+  "internal_error": "Erreur interne du serveur"
+}
+

@@ -28,7 +28,11 @@ async function bootstrap() {
   // Swagger Setup
   const config = new DocumentBuilder()
     .setTitle('NestJS Application API')
-    .setDescription('API documentation for the NestJS application')
+    .setDescription(
+      'API documentation for the NestJS application.\n\n' +
+      '**Multi-language Support:** Set the `Accept-Language` header to receive responses in your preferred language.\n\n' +
+      'Supported languages: `en` (English), `ar` (Arabic), `fr` (French). Defaults to `en`.',
+    )
     .setVersion('1.0')
     .addBearerAuth()
     .build();

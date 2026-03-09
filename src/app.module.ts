@@ -9,6 +9,7 @@ import { UserDetail } from './models/user-detail.model';
 import { LoggerService } from './common/logger/logger.service';
 import { I18nService } from './common/i18n/i18n.service';
 import { LoggerMiddleware } from './common/middleware/logger.middleware';
+import { LanguageMiddleware } from './common/middleware/language.middleware';
 
 @Module({
   imports: [
@@ -42,6 +43,6 @@ import { LoggerMiddleware } from './common/middleware/logger.middleware';
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(LoggerMiddleware).forRoutes('*');
+    consumer.apply(LanguageMiddleware, LoggerMiddleware).forRoutes('*');
   }
 }

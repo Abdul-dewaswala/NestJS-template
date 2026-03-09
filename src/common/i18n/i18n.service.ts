@@ -1,38 +1,44 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import * as i18next from 'i18next';
+import * as path from 'path';
+import * as fs from 'fs';
+
+const SUPPORTED_LANGUAGES = ['en', 'ar', 'fr'];
+const DEFAULT_LANGUAGE = 'en';
 
 @Injectable()
 export class I18nService implements OnModuleInit {
   async onModuleInit() {
+    const resources: Record<string, { translation: Record<string, string> }> = {};
+    const localesDir = path.join(__dirname, 'locales');
+
+    for (const lang of SUPPORTED_LANGUAGES) {
+      const filePath = path.join(localesDir, `${lang}.json`);
+      if (fs.existsSync(filePath)) {
+        resources[lang] = {
+          translation: JSON.parse(fs.readFileSync(filePath, 'utf-8')),
+        };
+      }
+    }
+
     await i18next.init({
-      lng: 'en',
-      fallbackLng: 'en',
-      resources: {
-        en: {
-          translation: {
-            welcome: 'Welcome to the application',
-            register_success: 'User registered successfully',
-            login_success: 'Login successful',
-            logout_success: 'Logout successful',
-            invalid_credentials: 'Invalid email or password',
-            user_not_found: 'User not found',
-            user_already_exists: 'User with this email already exists',
-            password_reset_sent: 'Password reset email sent',
-            password_reset_success: 'Password reset successful',
-            token_valid: 'Token is valid',
-            token_invalid: 'Invalid or expired token',
-            profile_updated: 'Profile updated successfully',
-            email_verified: 'Email verified successfully',
-            validation_error: 'Validation error',
-            internal_error: 'Internal server error',
-          },
-        },
-      },
+      lng: DEFAULT_LANGUAGE,
+      fallbackLng: DEFAULT_LANGUAGE,
+      supportedLngs: SUPPORTED_LANGUAGES,
+      resources,
     });
   }
 
-  t(key: string, options?: any): string {
-    return i18next.t(key, options) as string;
+  t(key: string, lang?: string, options?: any): string {
+    return i18next.t(key, { lng: lang || DEFAULT_LANGUAGE, ...options }) as string;
+  }
+
+  getSupportedLanguages(): string[] {
+    return SUPPORTED_LANGUAGES;
+  }
+
+  getDefaultLanguage(): string {
+    return DEFAULT_LANGUAGE;
   }
 }
 

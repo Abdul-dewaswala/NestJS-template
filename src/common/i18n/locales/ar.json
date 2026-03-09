@@ -1,0 +1,18 @@
+{
+  "welcome": "مرحبًا بك في التطبيق",
+  "register_success": "تم تسجيل المستخدم بنجاح",
+  "login_success": "تم تسجيل الدخول بنجاح",
+  "logout_success": "تم تسجيل الخروج بنجاح",
+  "invalid_credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+  "user_not_found": "المستخدم غير موجود",
+  "user_already_exists": "يوجد مستخدم بهذا البريد الإلكتروني بالفعل",
+  "password_reset_sent": "تم إرسال بريد إعادة تعيين كلمة المرور",
+  "password_reset_success": "تمت إعادة تعيين كلمة المرور بنجاح",
+  "token_valid": "الرمز صالح",
+  "token_invalid": "الرمز غير صالح أو منتهي الصلاحية",
+  "profile_updated": "تم تحديث الملف الشخصي بنجاح",
+  "email_verified": "تم التحقق من البريد الإلكتروني بنجاح",
+  "validation_error": "خطأ في التحقق",
+  "internal_error": "خطأ في الخادم الداخلي"
+}
+

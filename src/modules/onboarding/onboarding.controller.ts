@@ -14,6 +14,7 @@ import {
   ApiOperation,
   ApiResponse,
   ApiBearerAuth,
+  ApiHeader,
 } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { OnboardingService } from './onboarding.service';
@@ -35,6 +36,12 @@ import {
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 
 @ApiTags('Onboarding')
+@ApiHeader({
+  name: 'Accept-Language',
+  required: false,
+  description: 'Language preference (en, ar, fr)',
+  enum: ['en', 'ar', 'fr'],
+})
 @Controller('onboarding')
 export class OnboardingController {
   constructor(private readonly onboardingService: OnboardingService) {}
@@ -44,8 +51,8 @@ export class OnboardingController {
   @ApiResponse({ status: 201, description: 'User registered successfully' })
   @ApiResponse({ status: 400, description: 'Validation error or user already exists' })
   @UsePipes(new JoiValidationPipe(registerSchema))
-  async register(@Body() dto: RegisterDto) {
-    return this.onboardingService.register(dto);
+  async register(@Req() req: Request, @Body() dto: RegisterDto) {
+    return this.onboardingService.register(dto, (req as any).lang);
   }
 
   @Post('login')
@@ -53,8 +60,8 @@ export class OnboardingController {
   @ApiResponse({ status: 200, description: 'Login successful' })
   @ApiResponse({ status: 401, description: 'Invalid credentials' })
   @UsePipes(new JoiValidationPipe(loginSchema))
-  async login(@Body() dto: LoginDto) {
-    return this.onboardingService.login(dto);
+  async login(@Req() req: Request, @Body() dto: LoginDto) {
+    return this.onboardingService.login(dto, (req as any).lang);
   }
 
   @Post('forgot-password')
@@ -62,8 +69,8 @@ export class OnboardingController {
   @ApiResponse({ status: 200, description: 'Password reset email sent' })
   @ApiResponse({ status: 404, description: 'User not found' })
   @UsePipes(new JoiValidationPipe(forgotPasswordSchema))
-  async forgotPassword(@Body() dto: ForgotPasswordDto) {
-    return this.onboardingService.forgotPassword(dto);
+  async forgotPassword(@Req() req: Request, @Body() dto: ForgotPasswordDto) {
+    return this.onboardingService.forgotPassword(dto, (req as any).lang);
   }
 
   @Post('reset-password')
@@ -71,16 +78,16 @@ export class OnboardingController {
   @ApiResponse({ status: 200, description: 'Password reset successful' })
   @ApiResponse({ status: 400, description: 'Invalid or expired token' })
   @UsePipes(new JoiValidationPipe(resetPasswordSchema))
-  async resetPassword(@Body() dto: ResetPasswordDto) {
-    return this.onboardingService.resetPassword(dto);
+  async resetPassword(@Req() req: Request, @Body() dto: ResetPasswordDto) {
+    return this.onboardingService.resetPassword(dto, (req as any).lang);
   }
 
   @Get('verify')
   @ApiOperation({ summary: 'Verify email token' })
   @ApiResponse({ status: 200, description: 'Email verified successfully' })
   @ApiResponse({ status: 400, description: 'Invalid or expired token' })
-  async verifyToken(@Query('token') token: string) {
-    return this.onboardingService.verifyToken(token);
+  async verifyToken(@Req() req: Request, @Query('token') token: string) {
+    return this.onboardingService.verifyToken(token, (req as any).lang);
   }
 
   @Put('profile')
@@ -92,7 +99,7 @@ export class OnboardingController {
   @UsePipes(new JoiValidationPipe(updateProfileSchema))
   async updateProfile(@Req() req: Request, @Body() dto: UpdateProfileDto) {
     const userId = (req as any).user.sub;
-    return this.onboardingService.updateProfile(userId, dto);
+    return this.onboardingService.updateProfile(userId, dto, (req as any).lang);
   }
 
   @Post('logout')
@@ -103,7 +110,7 @@ export class OnboardingController {
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   async logout(@Req() req: Request) {
     const userId = (req as any).user.sub;
-    return this.onboardingService.logout(userId);
+    return this.onboardingService.logout(userId, (req as any).lang);
   }
 }
 
